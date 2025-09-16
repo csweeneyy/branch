@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Transform any Wikipedia topic into an engaging video with AI-generated narration and karaoke-style subtitles">
+    <meta name="keywords" content="AI, video generator, Wikipedia, text-to-speech, karaoke, education, learning">
+    <meta name="author" content="BRANCH">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:title" content="BRANCH - Wiki Video Generator">
+    <meta property="og:description" content="Transform any Wikipedia topic into an engaging video with AI-generated narration and karaoke-style subtitles">
+    <meta property="og:image" content="{{ url_for('static', filename='og-image.png') }}">
+    <meta property="og:site_name" content="BRANCH">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ request.url }}">
+    <meta property="twitter:title" content="BRANCH - Wiki Video Generator">
+    <meta property="twitter:description" content="Transform any Wikipedia topic into an engaging video with AI-generated narration and karaoke-style subtitles">
+    <meta property="twitter:image" content="{{ url_for('static', filename='og-image.png') }}">
+    
+    <!-- PWA -->
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BRANCH">
+    
+    <title>BRANCH - Wiki Video Generator</title>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="{{ url_for('static', filename='css/style.css') }}" as="style">
+    <link rel="preload" href="{{ url_for('static', filename='js/main.js') }}" as="script">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-video"></i>
+                <span>BRANCH</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#how-it-works" class="nav-link">How it Works</a>
+                <a href="#about" class="nav-link">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Transform Wikipedia into
+                    <span class="gradient-text">Engaging Videos</span>
+                </h1>
+                <p class="hero-description">
+                    Enter any topic and watch as our AI creates a beautiful video with 
+                    AI-generated narration and karaoke-style subtitles. Perfect for learning, 
+                    content creation, and sharing knowledge.
+                </p>
+                
+                <!-- Main Form -->
+                <form method="post" class="search-form" id="mainForm">
+                    <div class="input-group">
+                        <div class="input-wrapper">
+                            <i class="fas fa-search input-icon"></i>
+                            <input 
+                                name="topic" 
+                                type="text" 
+                                placeholder="Enter any topic (e.g., 'artificial intelligence', 'quantum physics')"
+                                class="search-input"
+                                required
+                                autocomplete="off"
+                            >
+                        </div>
+                        <button type="submit" class="generate-btn" id="generateBtn">
+                            <span class="btn-text">Generate Video</span>
+                            <i class="fas fa-play btn-icon"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Loading State -->
+                <div class="loading-container" id="loadingContainer" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">Creating your video...</p>
+                    <div class="loading-steps">
+                        <div class="step active" id="step1">
+                            <i class="fas fa-search"></i>
+                            <span>Fetching Wikipedia content</span>
+                        </div>
+                        <div class="step" id="step2">
+                            <i class="fas fa-microphone"></i>
+                            <span>Generating AI narration</span>
+                        </div>
+                        <div class="step" id="step3">
+                            <i class="fas fa-video"></i>
+                            <span>Creating video with subtitles</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                {% if result and 'Error:' in result %}
+                <div class="error-container">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>{{ result }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Why Choose BRANCH?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>AI-Powered Narration</h3>
+                    <p>High-quality text-to-speech with natural intonation and pacing</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-closed-captioning"></i>
+                    </div>
+                    <h3>Karaoke Subtitles</h3>
+                    <p>Word-by-word highlighting that follows the narration perfectly</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Lightning Fast</h3>
+                    <p>Generate professional videos in seconds, not hours</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Mobile Ready</h3>
+                    <p>Optimized for all devices and screen sizes</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps-container">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Enter a Topic</h3>
+                        <p>Type any subject you're curious about - from science to history</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>AI Processing</h3>
+                        <p>Our AI fetches Wikipedia content and generates natural narration</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Video Creation</h3>
+                        <p>Watch as your topic transforms into an engaging video with subtitles</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    {% if video_path %}
+    <section class="results">
+        <div class="container">
+            <div class="result-content">
+                <h2 class="result-title">
+                    <i class="fas fa-check-circle"></i>
+                    Your Video is Ready!
+                </h2>
+                <div class="video-container">
+                    <video controls autoplay loop class="generated-video" id="generatedVideo">
+                        <source src="{{ video_path }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                <div class="video-actions">
+                    <button class="action-btn" onclick="downloadVideo()">
+                        <i class="fas fa-download"></i>
+                        Download Video
+                    </button>
+                    <button class="action-btn" onclick="shareVideo()">
+                        <i class="fas fa-share"></i>
+                        Share Video
+                    </button>
+                    <button class="action-btn secondary" onclick="generateAnother()">
+                        <i class="fas fa-plus"></i>
+                        Generate Another
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="about-content">
+                <h2 class="section-title">About BRANCH</h2>
+                <p class="about-text">
+                    BRANCH is an innovative platform that transforms static Wikipedia content 
+                    into dynamic, engaging videos. Built with cutting-edge AI technology, 
+                    it makes learning more accessible and entertaining for everyone.
+                </p>
+                <div class="tech-stack">
+                    <span class="tech-item">Flask</span>
+                    <span class="tech-item">Kokoro TTS</span>
+                    <span class="tech-item">FFmpeg</span>
+                    <span class="tech-item">Wikipedia API</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-video"></i>
+                    <span>BRANCH</span>
+                </div>
+                <p class="footer-text">
+                    Making knowledge accessible through AI-powered video generation
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
